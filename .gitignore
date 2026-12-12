@@ -1,0 +1,31 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Large model checkpoints and cached parquet/excel data
+checkpoints_v2/*
+!checkpoints_v2/.gitkeep
+*.parquet
+*.xlsx
+*.csv
+*.pt
+*.bin
+*.safetensors
+
+# Logs, test caches, and reporting output
+.pytest_cache/
+runs/
+wandb/
+*.log
