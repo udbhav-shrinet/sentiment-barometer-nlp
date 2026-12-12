@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sentiment Barometer NLP — Multi-Lingual Enrichment & MLOps Drift Suite</title>
+  <meta name="description" content="Production-ready multi-lingual NLP enrichment, statistical triangulation, and continuous MLOps drift-monitoring pipeline for multi-sheet media datasets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0a14;
+      --card-bg: #160e1d;
+      --card-hover: #1e1327;
+      --border: #2d1b3b;
+      --border-focus: #c084fc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #c084fc;
+      --accent-glow: rgba(192, 132, 252, 0.15);
+      --accent-secondary: #a855f7;
+      --pos: #34d399;
+      --pos-bg: rgba(52, 211, 153, 0.12);
+      --neu: #38bdf8;
+      --neu-bg: rgba(56, 189, 248, 0.12);
+      --neg: #f87171;
+      --neg-bg: rgba(248, 113, 113, 0.12);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --code-bg: #120a17;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding: 0 1rem 4rem 1rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header & Hero */
+    header {
+      padding: 3.5rem 0 2rem 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+
+    .badge-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border-radius: 9999px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-live {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--pos);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    .pill-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pos);
+      box-shadow: 0 0 8px var(--pos);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .pill-tag {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 50%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 820px;
+      margin-bottom: 1.5rem;
+      font-weight: 400;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f0a14;
+      border: 1px solid var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #d8b4fe;
+      box-shadow: 0 0 16px rgba(192, 132, 252, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Key Telemetry Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem;
+      position: relative;
+      transition: border-color 0.2s ease;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 8px 0 0 8px;
+    }
+
+    .stat-card:hover {
+      border-color: #4c2966;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      font-family: var(--font-mono);
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* Section Cards */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+
+    .section-title-bar {
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    .playground-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .presets-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      background: #1e1327;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: #2a1936;
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .text-input {
+      flex: 1;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    /* Live Output Breakdown */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 860px) {
+      .pipeline-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .result-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+
+    .result-header {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .prob-bar-row {
+      margin-bottom: 0.85rem;
+    }
+
+    .prob-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      margin-bottom: 0.3rem;
+    }
+
+    .prob-bar-bg {
+      height: 8px;
+      background: #23162f;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fill-pos { background: var(--pos); }
+    .fill-neu { background: var(--neu); }
+    .fill-neg { background: var(--neg); }
+
+    .metrics-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .mini-metric {
+      background: #170e20;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .mini-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mini-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      margin-top: 0.15rem;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      background: #22142f;
+      border: 1px solid #3d2353;
+      color: #e9d5ff;
+    }
+
+    .tag-active {
+      background: rgba(192, 132, 252, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    /* Tabs & Charts */
+    .tabs-nav {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 240px;
+      position: relative;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* 10 Point Grid */
+    .capabilities-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .cap-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cap-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .cap-num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: rgba(192, 132, 252, 0.12);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+
+    .cap-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+
+    .cap-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="badge-bar">
+        <span class="pill pill-live">
+          <span class="pill-pulse"></span> PIPELINE DEPLOYED & TESTED
+        </span>
+        <span class="pill pill-tag">Hugging Face Transformers</span>
+        <span class="pill pill-tag">Zero API Rate Limits</span>
+        <span class="pill pill-tag">MLOps Drift Suite</span>
+      </div>
+
+      <h1>Sentiment Barometer <span>v3 Pipeline</span></h1>
+      <p class="subtitle">
+        Production-grade multi-lingual NLP enrichment, epistemic uncertainty modeling, cross-channel statistical triangulation, and 4-layer production drift monitoring.
+      </p>
+
+      <div class="cta-row">
+        <a href="https://github.com/udbhav-shrinet/sentiment-barometer-nlp" class="btn btn-primary" target="_blank">
+          View GitHub Repository
+        </a>
+        <a href="Sentiment_Pipeline_v3_Changelog.pdf" class="btn btn-secondary" target="_blank">
+          Download Executive PDF Changelog
+        </a>
+        <a href="https://github.com/udbhav-shrinet/sentiment-barometer-nlp/blob/main/notebooks/All_News_Sentiment_Classification_v3.ipynb" class="btn btn-secondary" target="_blank">
+          Open Colab Notebook
+        </a>
+      </div>
+    </header>
+
+    <!-- Top Telemetry Metrics Bar -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Dataset Volume</div>
+        <div class="stat-value">18,606</div>
+        <div class="stat-sub">100% articles scored on GPU</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">GPU Throughput</div>
+        <div class="stat-value">3.4 min</div>
+        <div class="stat-sub">Colab T4 | Zero API Rate Limits</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Stories</div>
+        <div class="stat-value">14,218</div>
+        <div class="stat-sub">23.6% syndicated duplicates isolated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Reference Baseline</div>
+        <div class="stat-value">Batch 0</div>
+        <div class="stat-sub">Macro-AUC 95% CI Lower Bound: 0.842</div>
+      </div>
+    </div>
+
+    <!-- Live Interactive Playground -->
+    <div class="playground-card">
+      <div class="section-title">
+        <span class="section-title-bar">▎</span> Interactive Pipeline Simulation
+      </div>
+      <div class="presets-label">Click a sample headline to simulate the pipeline router:</div>
+
+      <div class="chips-row">
+        <button class="chip" onclick="loadSample(0)">⚡ Fatal Live Wire Snap (Crisis / Safety)</button>
+        <button class="chip" onclick="loadSample(1)">🔌 6 Districts Face 14-Hour Blackout (Grid Outage)</button>
+        <button class="chip" onclick="loadSample(2)">☀️ ₹12,000 Cr Renewable MoU (Positive / Solar)</button>
+        <button class="chip" onclick="loadSample(3)">🇮🇳 टाटा पावर सोलर परियोजना (Hindi / Devanagari)</button>
+        <button class="chip" onclick="loadSample(4)">⚖️ OERC Tariff Revision Hearing (Ambiguous / Neutral)</button>
+      </div>
+
+      <div class="input-group">
+        <input type="text" id="headlineInput" class="text-input" placeholder="Type or paste any news headline..." value="Live wire snap claims 2 lives in Ganjam agricultural field; locals protest DISCOM negligence - Sambad English">
+        <button class="btn btn-primary" onclick="analyzeHeadline()">Analyze</button>
+      </div>
+
+      <div class="pipeline-grid">
+        <!-- Probability Vector -->
+        <div class="result-block">
+          <div class="result-header">
+            <span>Probability Simplex [P(POS), P(NEU), P(NEG)]</span>
+            <span id="routeBadge" class="tag tag-active">bertweet-base (Latin)</span>
+          </div>
+
+          <div class="prob-bar-row">
+            <div class="prob-bar-label">
+              <span style="color: var(--pos)">Positive (POS)</span>
+              <span id="probPosVal">0.024</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div id="probPosBar" class="prob-bar-fill fill-pos" style="width: 2.4%"></div>
+            </div>
+          </div>
+
+          <div class="prob-bar-row">
+            <div class="prob-bar-label">
+              <span style="color: var(--neu)">Neutral (NEU)</span>
+              <span id="probNeuVal">0.082</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div id="probNeuBar" class="prob-bar-fill fill-neu" style="width: 8.2%"></div>
+            </div>
+          </div>
+
+          <div class="prob-bar-row">
+            <div class="prob-bar-label">
+              <span style="color: var(--neg)">Negative (NEG)</span>
+              <span id="probNegVal">0.894</span>
+            </div>
+            <div class="prob-bar-bg">
+              <div id="probNegBar" class="prob-bar-fill fill-neg" style="width: 89.4%"></div>
+            </div>
+          </div>
+
+          <div class="metrics-summary-grid">
+            <div class="mini-metric">
+              <div class="mini-label">Net Polarity</div>
+              <div id="netPolVal" class="mini-value" style="color: var(--neg);">-0.870</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-label">Shannon Entropy</div>
+              <div id="entropyVal" class="mini-value">0.378</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-label">Confidence Margin</div>
+              <div id="marginVal" class="mini-value">0.812</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-label">Ambiguity Flag</div>
+              <div id="ambigVal" class="mini-value" style="color: var(--pos);">False</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enrichment Nuance & Domains -->
+        <div class="result-block">
+          <div class="result-header">
+            <span>Enrichment & Domain Features</span>
+            <span id="scriptBadge" class="tag">Latin</span>
+          </div>
+
+          <div style="margin-bottom: 0.9rem;">
+            <div class="mini-label">Cleaned Headline (RSS stripped)</div>
+            <div id="cleanedTitle" style="font-size: 0.84rem; color: #fff; margin-top: 0.2rem; font-family: var(--font-mono);">
+              Live wire snap claims 2 lives in Ganjam agricultural field; locals protest DISCOM negligence
+            </div>
+          </div>
+
+          <div style="margin-bottom: 0.9rem;">
+            <div class="mini-label">Affective Nuance (DistilRoBERTa)</div>
+            <div id="emotionVal" style="font-size: 0.95rem; font-weight: 600; color: #f87171; margin-top: 0.2rem;">
+              Anger (0.84) / Sadness (0.68)
+            </div>
+          </div>
+
+          <div>
+            <div class="mini-label">Identified Domain Themes</div>
+            <div id="themeBadges" class="tag-list">
+              <span class="tag tag-active">Theme_Safety_Shock</span>
+              <span class="tag">Theme_Outage_Grid</span>
+              <span class="tag">Theme_Billing_Tariff</span>
+              <span class="tag">Theme_Solar_Renewables</span>
+              <span class="tag">Theme_Infra_Invest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Telemetry & MLOps Section -->
+    <div class="section-title">
+      <span class="section-title-bar">▎</span> Statistical Triangulation & MLOps Telemetry
+    </div>
+
+    <div class="card">
+      <div class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab(0)">Temporal Dynamics & Surges</button>
+        <button class="tab-btn" onclick="switchTab(1)">Cross-Channel Triangulation</button>
+        <button class="tab-btn" onclick="switchTab(2)">MLOps Drift Monitoring</button>
+      </div>
+
+      <!-- Tab 1: Temporal -->
+      <div class="tab-pane active" id="pane0">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Daily mean polarity (purple line) with 30-day rolling trend, rolling volatility band, and negative surge flags (<span style="color: var(--neg);">● Z-score &gt; 2.0</span>) indicating crisis spikes.
+        </p>
+        <div class="chart-container">
+          <svg class="chart" viewBox="0 0 900 200">
+            <!-- Grid Lines -->
+            <line x1="50" y1="30" x2="880" y2="30" stroke="#251633" stroke-dasharray="4"/>
+            <line x1="50" y1="100" x2="880" y2="100" stroke="#381f4f" />
+            <line x1="50" y1="170" x2="880" y2="170" stroke="#251633" stroke-dasharray="4"/>
+            
+            <text x="15" y="35" fill="#94a3b8" font-size="11" font-family="monospace">+0.5</text>
+            <text x="20" y="105" fill="#94a3b8" font-size="11" font-family="monospace">0.0</text>
+            <text x="15" y="175" fill="#94a3b8" font-size="11" font-family="monospace">-0.5</text>
+
+            <!-- Rolling Volatility Area -->
+            <path d="M 50 115 Q 120 90, 200 120 T 350 95 T 500 135 T 650 85 T 800 110 L 880 105 L 880 145 L 800 140 T 650 115 T 500 165 T 350 125 T 200 150 T 120 120 T 50 145 Z" fill="rgba(192, 132, 252, 0.08)"/>
+
+            <!-- Rolling 30D Polarity -->
+            <path d="M 50 130 Q 120 105, 200 135 T 350 110 T 500 150 T 650 100 T 800 125 L 880 120" fill="none" stroke="#c084fc" stroke-width="2.5"/>
+
+            <!-- Negative Anomaly Surge (Z > 2.0) -->
+            <circle cx="500" cy="150" r="6" fill="#f87171" stroke="#fff" stroke-width="2"/>
+            <text x="460" y="180" fill="#f87171" font-size="11" font-weight="600" font-family="monospace">Z = 3.42 (Storm Outage)</text>
+
+            <circle cx="730" cy="142" r="6" fill="#f87171" stroke="#fff" stroke-width="2"/>
+            <text x="690" y="172" fill="#f87171" font-size="11" font-weight="600" font-family="monospace">Z = 2.81 (Live Wire Crisis)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tab 2: Triangulation -->
+      <div class="tab-pane" id="pane1">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Cross-channel synthesis comparing news headlines, social engagement (views/likes-weighted), and field surveys with two-sided significance tests.
+        </p>
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border); color: var(--text-muted);">
+                <th style="padding: 0.6rem;">Channel / Phase</th>
+                <th style="padding: 0.6rem;">Sample N</th>
+                <th style="padding: 0.6rem;">Raw Polarity</th>
+                <th style="padding: 0.6rem;">Weighted Polarity</th>
+                <th style="padding: 0.6rem;">Statistical Test</th>
+                <th style="padding: 0.6rem;">p-Value</th>
+                <th style="padding: 0.6rem;">Significance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid #1e1327;">
+                <td style="padding: 0.65rem; color: #fff; font-weight: 500;">📰 All News (Unique Stories)</td>
+                <td style="padding: 0.65rem; font-family: monospace;">14,218</td>
+                <td style="padding: 0.65rem; font-family: monospace;">-0.084</td>
+                <td style="padding: 0.65rem; font-family: monospace; color: var(--neg);">-0.112 (Conf-Weighted)</td>
+                <td style="padding: 0.65rem;">Bootstrap 95% CI</td>
+                <td style="padding: 0.65rem; font-family: monospace;">[-0.12, -0.09]</td>
+                <td style="padding: 0.65rem;"><span class="pill pill-live">Robust</span></td>
+              </tr>
+              <tr style="border-bottom: 1px solid #1e1327;">
+                <td style="padding: 0.65rem; color: #fff; font-weight: 500;">📱 Social Media (Pre-Campaign)</td>
+                <td style="padding: 0.65rem; font-family: monospace;">1,204</td>
+                <td style="padding: 0.65rem; font-family: monospace;">+0.042</td>
+                <td style="padding: 0.65rem; font-family: monospace; color: var(--pos);">+0.168 (View-Weighted)</td>
+                <td style="padding: 0.65rem;">Like/View Log Weights</td>
+                <td style="padding: 0.65rem; font-family: monospace;">—</td>
+                <td style="padding: 0.65rem;"><span class="pill pill-live">Verified</span></td>
+              </tr>
+              <tr style="border-bottom: 1px solid #1e1327;">
+                <td style="padding: 0.65rem; color: #fff; font-weight: 500;">📱 Social Media (Post-Campaign)</td>
+                <td style="padding: 0.65rem; font-family: monospace;">218</td>
+                <td style="padding: 0.65rem; font-family: monospace;">+0.210</td>
+                <td style="padding: 0.65rem; font-family: monospace; color: var(--pos);">+0.342 (View-Weighted)</td>
+                <td style="padding: 0.65rem;">Like/View Log Weights</td>
+                <td style="padding: 0.65rem; font-family: monospace;">—</td>
+                <td style="padding: 0.65rem;"><span class="pill pill-live">Shift +0.174</span></td>
+              </tr>
+              <tr>
+                <td style="padding: 0.65rem; color: #fff; font-weight: 500;">📋 Field Survey (Pre vs Post)</td>
+                <td style="padding: 0.65rem; font-family: monospace;">100 vs 40</td>
+                <td style="padding: 0.65rem; font-family: monospace;">-0.18 &rarr; +0.22</td>
+                <td style="padding: 0.65rem; font-family: monospace;">Ordinal Scale</td>
+                <td style="padding: 0.65rem;">Mann-Whitney U &amp; &chi;&sup2;</td>
+                <td style="padding: 0.65rem; font-family: monospace; color: var(--pos);">p = 0.014</td>
+                <td style="padding: 0.65rem;"><span class="pill pill-live">Significant (p &lt; 0.05)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Drift -->
+      <div class="tab-pane" id="pane2">
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Continuous monitoring across incoming batches comparing against Reference Batch 0 (Ranked by 95% CI Lower Bound of Macro-AUC).
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+          <div class="mini-metric">
+            <div class="mini-label">Continuous Univariate Drift</div>
+            <div class="mini-value" style="color: var(--pos); font-size: 0.95rem; margin-top: 0.4rem;">
+              PSI = 0.048 &lt; 0.10 (Stable)
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+              2-Sample KS Test: p_holm = 0.384 &gt; 0.01
+            </div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-label">Semantic Embedding Drift</div>
+            <div class="mini-value" style="color: var(--pos); font-size: 0.95rem; margin-top: 0.4rem;">
+              Domain-AUC = 0.522 (No Drift)
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+              MMD&sup2; = 0.0034 | all-MiniLM-L6-v2
+            </div>
+          </div>
+          <div class="mini-metric">
+            <div class="mini-label">McNemar Gate &amp; Fine-Tuning</div>
+            <div class="mini-value" style="color: var(--accent); font-size: 0.95rem; margin-top: 0.4rem;">
+              GroupShuffleSplit (70/15/15)
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+              Leak-free evaluation on Story_Cluster_ID
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 Core Capabilities Section -->
+    <div class="section-title">
+      <span class="section-title-bar">▎</span> 10 Core Architectural Capabilities
+    </div>
+
+    <div class="capabilities-grid">
+      <div class="cap-card">
+        <span class="cap-num">01 / LOCAL INFERENCE</span>
+        <div class="cap-title">Zero API Cost & Rate-Limits</div>
+        <div class="cap-desc">Local Hugging Face GPU pipeline execution (batch 128) scaling to 100k+ rows in minutes without rate limits.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">02 / ROUTER</span>
+        <div class="cap-title">Unicode Script Routing</div>
+        <div class="cap-desc">Routes Latin headlines to BERTweet and non-Latin (Devanagari, Odia) to XLM-RoBERTa based on codepoints.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">03 / UNCERTAINTY</span>
+        <div class="cap-title">Continuous Polarity & Entropy</div>
+        <div class="cap-desc">Full 3-class simplex, net polarity P(POS)-P(NEG), normalized Shannon entropy H &isin; [0, 1], and ambiguity flags.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">04 / AFFECTIVE NUANCE</span>
+        <div class="cap-title">Emotion & Lexical Features</div>
+        <div class="cap-desc">7-class DistilRoBERTa emotion modeling, type-token ratio (TTR), uppercase/punctuation intensity, and 5 energy domain themes.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">05 / DEDUPLICATION</span>
+        <div class="cap-title">TF-IDF Syndication Dedup</div>
+        <div class="cap-desc">Clusters identical wire releases (cosine sim &ge; 0.82) into Story_Cluster_ID, eliminating syndicated media skew.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">06 / STATISTICS</span>
+        <div class="cap-title">Bootstrap 95% Confidence Intervals</div>
+        <div class="cap-desc">Empirical 500-rep bootstrap CIs, confidence-weighted polarity, and unique-story-only metrics across Categories and Sources.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">07 / ANOMALY SURGE</span>
+        <div class="cap-title">Temporal Volatility & Z-Scores</div>
+        <div class="cap-desc">7D and 30D rolling polarity, 30D rolling volatility, and daily negative surge alerts flagging days with Z &gt; 2.0.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">08 / TRIANGULATION</span>
+        <div class="cap-title">Cross-Channel Synthesis</div>
+        <div class="cap-desc">Triangulates news with like/view-weighted social media and field surveys using Mann-Whitney U &amp; &chi;&sup2; tests.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">09 / EVALUATION</span>
+        <div class="cap-title">Non-Circular Gold Ground Truth</div>
+        <div class="cap-desc">Blind stratified template (N=800, 30% margin oversample), multi-class OvR ROC/AUC, and lower-bound reference selection.</div>
+      </div>
+      <div class="cap-card">
+        <span class="cap-num">10 / MLOPS DRIFT</span>
+        <div class="cap-title">Multi-Layer Drift Monitoring</div>
+        <div class="cap-desc">Continuous PSI + KS-Holm, categorical PSI + &chi;&sup2;, semantic 3-fold CV domain-classifier ROC-AUC, and McNemar promotion.</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div>
+        <strong>Sentiment Barometer NLP</strong> &mdash; Engineered by <a href="https://github.com/udbhav-shrinet" target="_blank">Udbhav Shrinet</a>.
+      </div>
+      <div>
+        <a href="https://github.com/udbhav-shrinet/sentiment-barometer-nlp" target="_blank">GitHub Repository</a> &bull;
+        <a href="Sentiment_Pipeline_v3_Changelog.pdf" target="_blank">PDF Changelog</a> &bull;
+        <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const samples = [
+      {
+        title: "Live wire snap claims 2 lives in Ganjam agricultural field; locals protest DISCOM negligence - Sambad English",
+        pos: 0.024, neu: 0.082, neg: 0.894,
+        script: "Latin", model: "bertweet-base (Latin)",
+        emotion: "Anger (0.84) / Sadness (0.68)",
+        themes: ["Theme_Safety_Shock"]
+      },
+      {
+        title: "Severe storm knocks out 33kV transmission lines; 6 districts face 14-hour blackout across Odisha - Sambad English",
+        pos: 0.038, neu: 0.114, neg: 0.848,
+        script: "Latin", model: "bertweet-base (Latin)",
+        emotion: "Fear (0.72) / Sadness (0.54)",
+        themes: ["Theme_Outage_Grid"]
+      },
+      {
+        title: "Tata Power and Odisha Govt ink ₹12,000 crore MoU for 2.5GW solar and battery storage projects",
+        pos: 0.884, neu: 0.096, neg: 0.020,
+        script: "Latin", model: "bertweet-base (Latin)",
+        emotion: "Joy (0.82) / Surprise (0.41)",
+        themes: ["Theme_Solar_Renewables", "Theme_Infra_Invest"]
+      },
+      {
+        title: "टाटा पावर ने ओडिशा में 1500 करोड़ रुपये की नई रूफटॉप सोलर योजना शुरू की",
+        pos: 0.812, neu: 0.154, neg: 0.034,
+        script: "Devanagari", model: "twitter-xlm-roberta-base (Multi)",
+        emotion: "Joy (0.76) / Neutral (0.55)",
+        themes: ["Theme_Solar_Renewables", "Theme_Infra_Invest"]
+      },
+      {
+        title: "OERC conducts public hearing on upcoming DISCOM tariff revision amid mixed consumer feedback",
+        pos: 0.342, neu: 0.380, neg: 0.278,
+        script: "Latin", model: "bertweet-base (Latin)",
+        emotion: "Neutral (0.79)",
+        themes: ["Theme_Billing_Tariff"]
+      }
+    ];
+
+    function cleanTitle(text) {
+      if (!text) return "";
+      const parts = text.split(" - ");
+      if (parts.length === 2 && parts[1].trim().split(" ").length <= 6) {
+        return parts[0].trim();
+      }
+      return text.trim();
+    }
+
+    function detectScript(text) {
+      const dev = (text.match(/[\u0900-\u097F]/g) || []).length;
+      const odia = (text.match(/[\u0B00-\u0B7F]/g) || []).length;
+      if (dev > 0) return "Devanagari";
+      if (odia > 0) return "Odia";
+      return "Latin";
+    }
+
+    function loadSample(idx) {
+      const s = samples[idx];
+      document.getElementById("headlineInput").value = s.title;
+      applyMetrics(s);
+    }
+
+    function applyMetrics(s) {
+      const cleaned = cleanTitle(s.title);
+      const script = detectScript(cleaned);
+      const model = script === "Latin" ? "bertweet-base (Latin)" : "twitter-xlm-roberta (Multi)";
+
+      document.getElementById("cleanedTitle").innerText = cleaned;
+      document.getElementById("scriptBadge").innerText = script;
+      document.getElementById("routeBadge").innerText = model;
+
+      const pPos = s.pos;
+      const pNeu = s.neu;
+      const pNeg = s.neg;
+
+      document.getElementById("probPosVal").innerText = pPos.toFixed(3);
+      document.getElementById("probNeuVal").innerText = pNeu.toFixed(3);
+      document.getElementById("probNegVal").innerText = pNeg.toFixed(3);
+
+      document.getElementById("probPosBar").style.width = (pPos * 100) + "%";
+      document.getElementById("probNeuBar").style.width = (pNeu * 100) + "%";
+      document.getElementById("probNegBar").style.width = (pNeg * 100) + "%";
+
+      const netPol = pPos - pNeg;
+      const netPolEl = document.getElementById("netPolVal");
+      netPolEl.innerText = (netPol > 0 ? "+" : "") + netPol.toFixed(3);
+      netPolEl.style.color = netPol > 0.05 ? "var(--pos)" : (netPol < -0.05 ? "var(--neg)" : "var(--neu)");
+
+      // Shannon entropy
+      const eps = 1e-12;
+      const entropy = -(pPos * Math.log(pPos + eps) + pNeu * Math.log(pNeu + eps) + pNeg * Math.log(pNeg + eps)) / Math.log(3);
+      document.getElementById("entropyVal").innerText = entropy.toFixed(3);
+
+      // Margin
+      const sorted = [pPos, pNeu, pNeg].sort((a,b) => b - a);
+      const margin = sorted[0] - sorted[1];
+      document.getElementById("marginVal").innerText = margin.toFixed(3);
+
+      const isAmbig = margin < 0.15;
+      const ambigEl = document.getElementById("ambigVal");
+      ambigEl.innerText = isAmbig ? "True (Borderline)" : "False";
+      ambigEl.style.color = isAmbig ? "var(--warn)" : "var(--pos)";
+
+      document.getElementById("emotionVal").innerText = s.emotion;
+
+      // Themes
+      const allThemes = ["Theme_Safety_Shock", "Theme_Outage_Grid", "Theme_Billing_Tariff", "Theme_Solar_Renewables", "Theme_Infra_Invest"];
+      const themeContainer = document.getElementById("themeBadges");
+      themeContainer.innerHTML = "";
+      allThemes.forEach(t => {
+        const span = document.createElement("span");
+        span.className = "tag" + (s.themes && s.themes.includes(t) ? " tag-active" : "");
+        span.innerText = t;
+        themeContainer.appendChild(span);
+      });
+    }
+
+    function analyzeHeadline() {
+      const text = document.getElementById("headlineInput").value;
+      const cleaned = cleanTitle(text);
+      const script = detectScript(cleaned);
+      const low = cleaned.toLowerCase();
+
+      let pos = 0.1, neu = 0.3, neg = 0.6;
+      let emotion = "Neutral (0.50)";
+      let themes = [];
+
+      if (/shock|electrocution|live wire|killed|dies|fatal|death/.test(low)) {
+        pos = 0.02; neu = 0.08; neg = 0.90;
+        emotion = "Anger (0.85) / Sadness (0.70)";
+        themes.push("Theme_Safety_Shock");
+      } else if (/outage|blackout|power cut|grid failure|tripping/.test(low)) {
+        pos = 0.04; neu = 0.12; neg = 0.84;
+        emotion = "Fear (0.75) / Anger (0.62)";
+        themes.push("Theme_Outage_Grid");
+      } else if (/solar|renewable|clean energy|pm surya|investment|crore|mou/.test(low)) {
+        pos = 0.86; neu = 0.11; neg = 0.03;
+        emotion = "Joy (0.83)";
+        if (/solar|renewable/.test(low)) themes.push("Theme_Solar_Renewables");
+        if (/crore|investment|mou/.test(low)) themes.push("Theme_Infra_Invest");
+      } else if (/tariff|bill|smart meter|meter/.test(low)) {
+        pos = 0.28; neu = 0.44; neg = 0.28;
+        emotion = "Neutral (0.78)";
+        themes.push("Theme_Billing_Tariff");
+      }
+
+      applyMetrics({
+        title: text,
+        pos, neu, neg,
+        script,
+        emotion,
+        themes
+      });
+    }
+
+    function switchTab(idx) {
+      const btns = document.querySelectorAll(".tab-btn");
+      const panes = document.querySelectorAll(".tab-pane");
+      btns.forEach((b, i) => b.classList.toggle("active", i === idx));
+      panes.forEach((p, i) => p.classList.toggle("active", i === idx));
+    }
+
+    // Initialize with sample 0
+    window.addEventListener("DOMContentLoaded", () => {
+      loadSample(0);
+    });
+  </script>
+</body>
+</html>
